@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I Ching 64 · 六十四卦</title>
+<style>
+body{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#111;color:#eee}
+header{padding:24px;text-align:center}h1{margin:0;font-weight:600;letter-spacing:.2em}
+.sub{color:#999;margin-top:6px}
+main{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:0 20px 30px;max-width:1200px;margin:auto}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.card{background:#1c1c1e;border:1px solid #333;border-radius:10px;padding:10px 4px;text-align:center;cursor:pointer}
+.card:hover{border-color:#c9a227}.card.sel{border-color:#c9a227;background:#26220f}
+.card .no{color:#888;font-size:11px}.card .nm{margin-top:4px}
+.lines{display:flex;flex-direction:column-reverse;gap:3px;align-items:center;margin:6px 0}
+.ln{height:5px;width:44px;background:#eee;border-radius:2px}
+.ln.yin{background:linear-gradient(90deg,#eee 0 42%,transparent 42% 58%,#eee 58% 100%)}
+.panel{background:#1c1c1e;border:1px solid #333;border-radius:12px;padding:18px;height:fit-content;position:sticky;top:16px}
+.panel .big .ln{width:110px;height:9px}.panel .lines{gap:7px}
+.rel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.rel div{background:#141416;border:1px solid #2c2c2e;border-radius:8px;padding:8px;text-align:center;cursor:pointer}
+.rel b{display:block;color:#c9a227;font-weight:600;margin-bottom:4px}
+button{background:#26220f;color:#eee;border:1px solid #c9a227;border-radius:8px;padding:8px 14px;cursor:pointer;margin:4px}
+input{background:#141416;color:#eee;border:1px solid #333;border-radius:8px;padding:8px;width:150px}
+.bar{text-align:center;padding-bottom:14px}
+</style></head><body>
+<header><h1>六十四卦</h1><div class="sub">I Ching 64 Hexagrams Explorer</div></header>
+<div class="bar"><input id="q" placeholder="搜卦名 / Search">
+<button onclick="cast()">起一卦 Cast</button></div>
+<main><section class="grid" id="grid"></section>
+<aside class="panel" id="panel"></aside></main>
+<script>
+const H=[{"n": 1, "name": "乾为天", "short": "乾", "upper": "乾", "lower": "乾", "un": "天", "ln": "天", "lines": [1, 1, 1, 1, 1, 1]}, {"n": 2, "name": "坤为地", "short": "坤", "upper": "坤", "lower": "坤", "un": "地", "ln": "地", "lines": [0, 0, 0, 0, 0, 0]}, {"n": 3, "name": "水雷屯", "short": "屯", "upper": "坎", "lower": "震", "un": "水", "ln": "雷", "lines": [1, 0, 0, 0, 1, 0]}, {"n": 4, "name": "山水蒙", "short": "蒙", "upper": "艮", "lower": "坎", "un": "山", "ln": "水", "lines": [0, 1, 0, 0, 0, 1]}, {"n": 5, "name": "水天需", "short": "需", "upper": "坎", "lower": "乾", "un": "水", "ln": "天", "lines": [1, 1, 1, 0, 1, 0]}, {"n": 6, "name": "天水讼", "short": "讼", "upper": "乾", "lower": "坎", "un": "天", "ln": "水", "lines": [0, 1, 0, 1, 1, 1]}, {"n": 7, "name": "地水师", "short": "师", "upper": "坤", "lower": "坎", "un": "地", "ln": "水", "lines": [0, 1, 0, 0, 0, 0]}, {"n": 8, "name": "水地比", "short": "比", "upper": "坎", "lower": "坤", "un": "水", "ln": "地", "lines": [0, 0, 0, 0, 1, 0]}, {"n": 9, "name": "风天小畜", "short": "小畜", "upper": "巽", "lower": "乾", "un": "风", "ln": "天", "lines": [1, 1, 1, 0, 1, 1]}, {"n": 10, "name": "天泽履", "short": "履", "upper": "乾", "lower": "兑", "un": "天", "ln": "泽", "lines": [1, 1, 0, 1, 1, 1]}, {"n": 11, "name": "地天泰", "short": "泰", "upper": "坤", "lower": "乾", "un": "地", "ln": "天", "lines": [1, 1, 1, 0, 0, 0]}, {"n": 12, "name": "天地否", "short": "否", "upper": "乾", "lower": "坤", "un": "天", "ln": "地", "lines": [0, 0, 0, 1, 1, 1]}, {"n": 13, "name": "天火同人", "short": "同人", "upper": "乾", "lower": "离", "un": "天", "ln": "火", "lines": [1, 0, 1, 1, 1, 1]}, {"n": 14, "name": "火天大有", "short": "大有", "upper": "离", "lower": "乾", "un": "火", "ln": "天", "lines": [1, 1, 1, 1, 0, 1]}, {"n": 15, "name": "地山谦", "short": "谦", "upper": "坤", "lower": "艮", "un": "地", "ln": "山", "lines": [0, 0, 1, 0, 0, 0]}, {"n": 16, "name": "雷地豫", "short": "豫", "upper": "震", "lower": "坤", "un": "雷", "ln": "地", "lines": [0, 0, 0, 1, 0, 0]}, {"n": 17, "name": "泽雷随", "short": "随", "upper": "兑", "lower": "震", "un": "泽", "ln": "雷", "lines": [1, 0, 0, 1, 1, 0]}, {"n": 18, "name": "山风蛊", "short": "蛊", "upper": "艮", "lower": "巽", "un": "山", "ln": "风", "lines": [0, 1, 1, 0, 0, 1]}, {"n": 19, "name": "地泽临", "short": "临", "upper": "坤", "lower": "兑", "un": "地", "ln": "泽", "lines": [1, 1, 0, 0, 0, 0]}, {"n": 20, "name": "风地观", "short": "观", "upper": "巽", "lower": "坤", "un": "风", "ln": "地", "lines": [0, 0, 0, 0, 1, 1]}, {"n": 21, "name": "火雷噬嗑", "short": "噬嗑", "upper": "离", "lower": "震", "un": "火", "ln": "雷", "lines": [1, 0, 0, 1, 0, 1]}, {"n": 22, "name": "山火贲", "short": "贲", "upper": "艮", "lower": "离", "un": "山", "ln": "火", "lines": [1, 0, 1, 0, 0, 1]}, {"n": 23, "name": "山地剥", "short": "剥", "upper": "艮", "lower": "坤", "un": "山", "ln": "地", "lines": [0, 0, 0, 0, 0, 1]}, {"n": 24, "name": "地雷复", "short": "复", "upper": "坤", "lower": "震", "un": "地", "ln": "雷", "lines": [1, 0, 0, 0, 0, 0]}, {"n": 25, "name": "天雷无妄", "short": "无妄", "upper": "乾", "lower": "震", "un": "天", "ln": "雷", "lines": [1, 0, 0, 1, 1, 1]}, {"n": 26, "name": "山天大畜", "short": "大畜", "upper": "艮", "lower": "乾", "un": "山", "ln": "天", "lines": [1, 1, 1, 0, 0, 1]}, {"n": 27, "name": "山雷颐", "short": "颐", "upper": "艮", "lower": "震", "un": "山", "ln": "雷", "lines": [1, 0, 0, 0, 0, 1]}, {"n": 28, "name": "泽风大过", "short": "大过", "upper": "兑", "lower": "巽", "un": "泽", "ln": "风", "lines": [0, 1, 1, 1, 1, 0]}, {"n": 29, "name": "坎为水", "short": "坎", "upper": "坎", "lower": "坎", "un": "水", "ln": "水", "lines": [0, 1, 0, 0, 1, 0]}, {"n": 30, "name": "离为火", "short": "离", "upper": "离", "lower": "离", "un": "火", "ln": "火", "lines": [1, 0, 1, 1, 0, 1]}, {"n": 31, "name": "泽山咸", "short": "咸", "upper": "兑", "lower": "艮", "un": "泽", "ln": "山", "lines": [0, 0, 1, 1, 1, 0]}, {"n": 32, "name": "雷风恒", "short": "恒", "upper": "震", "lower": "巽", "un": "雷", "ln": "风", "lines": [0, 1, 1, 1, 0, 0]}, {"n": 33, "name": "天山遁", "short": "遁", "upper": "乾", "lower": "艮", "un": "天", "ln": "山", "lines": [0, 0, 1, 1, 1, 1]}, {"n": 34, "name": "雷天大壮", "short": "大壮", "upper": "震", "lower": "乾", "un": "雷", "ln": "天", "lines": [1, 1, 1, 1, 0, 0]}, {"n": 35, "name": "火地晋", "short": "晋", "upper": "离", "lower": "坤", "un": "火", "ln": "地", "lines": [0, 0, 0, 1, 0, 1]}, {"n": 36, "name": "地火明夷", "short": "明夷", "upper": "坤", "lower": "离", "un": "地", "ln": "火", "lines": [1, 0, 1, 0, 0, 0]}, {"n": 37, "name": "风火家人", "short": "家人", "upper": "巽", "lower": "离", "un": "风", "ln": "火", "lines": [1, 0, 1, 0, 1, 1]}, {"n": 38, "name": "火泽睽", "short": "睽", "upper": "离", "lower": "兑", "un": "火", "ln": "泽", "lines": [1, 1, 0, 1, 0, 1]}, {"n": 39, "name": "水山蹇", "short": "蹇", "upper": "坎", "lower": "艮", "un": "水", "ln": "山", "lines": [0, 0, 1, 0, 1, 0]}, {"n": 40, "name": "雷水解", "short": "解", "upper": "震", "lower": "坎", "un": "雷", "ln": "水", "lines": [0, 1, 0, 1, 0, 0]}, {"n": 41, "name": "山泽损", "short": "损", "upper": "艮", "lower": "兑", "un": "山", "ln": "泽", "lines": [1, 1, 0, 0, 0, 1]}, {"n": 42, "name": "风雷益", "short": "益", "upper": "巽", "lower": "震", "un": "风", "ln": "雷", "lines": [1, 0, 0, 0, 1, 1]}, {"n": 43, "name": "泽天夬", "short": "夬", "upper": "兑", "lower": "乾", "un": "泽", "ln": "天", "lines": [1, 1, 1, 1, 1, 0]}, {"n": 44, "name": "天风姤", "short": "姤", "upper": "乾", "lower": "巽", "un": "天", "ln": "风", "lines": [0, 1, 1, 1, 1, 1]}, {"n": 45, "name": "泽地萃", "short": "萃", "upper": "兑", "lower": "坤", "un": "泽", "ln": "地", "lines": [0, 0, 0, 1, 1, 0]}, {"n": 46, "name": "地风升", "short": "升", "upper": "坤", "lower": "巽", "un": "地", "ln": "风", "lines": [0, 1, 1, 0, 0, 0]}, {"n": 47, "name": "泽水困", "short": "困", "upper": "兑", "lower": "坎", "un": "泽", "ln": "水", "lines": [0, 1, 0, 1, 1, 0]}, {"n": 48, "name": "水风井", "short": "井", "upper": "坎", "lower": "巽", "un": "水", "ln": "风", "lines": [0, 1, 1, 0, 1, 0]}, {"n": 49, "name": "泽火革", "short": "革", "upper": "兑", "lower": "离", "un": "泽", "ln": "火", "lines": [1, 0, 1, 1, 1, 0]}, {"n": 50, "name": "火风鼎", "short": "鼎", "upper": "离", "lower": "巽", "un": "火", "ln": "风", "lines": [0, 1, 1, 1, 0, 1]}, {"n": 51, "name": "震为雷", "short": "震", "upper": "震", "lower": "震", "un": "雷", "ln": "雷", "lines": [1, 0, 0, 1, 0, 0]}, {"n": 52, "name": "艮为山", "short": "艮", "upper": "艮", "lower": "艮", "un": "山", "ln": "山", "lines": [0, 0, 1, 0, 0, 1]}, {"n": 53, "name": "风山渐", "short": "渐", "upper": "巽", "lower": "艮", "un": "风", "ln": "山", "lines": [0, 0, 1, 0, 1, 1]}, {"n": 54, "name": "雷泽归妹", "short": "归妹", "upper": "震", "lower": "兑", "un": "雷", "ln": "泽", "lines": [1, 1, 0, 1, 0, 0]}, {"n": 55, "name": "雷火丰", "short": "丰", "upper": "震", "lower": "离", "un": "雷", "ln": "火", "lines": [1, 0, 1, 1, 0, 0]}, {"n": 56, "name": "火山旅", "short": "旅", "upper": "离", "lower": "艮", "un": "火", "ln": "山", "lines": [0, 0, 1, 1, 0, 1]}, {"n": 57, "name": "巽为风", "short": "巽", "upper": "巽", "lower": "巽", "un": "风", "ln": "风", "lines": [0, 1, 1, 0, 1, 1]}, {"n": 58, "name": "兑为泽", "short": "兑", "upper": "兑", "lower": "兑", "un": "泽", "ln": "泽", "lines": [1, 1, 0, 1, 1, 0]}, {"n": 59, "name": "风水涣", "short": "涣", "upper": "巽", "lower": "坎", "un": "风", "ln": "水", "lines": [0, 1, 0, 0, 1, 1]}, {"n": 60, "name": "水泽节", "short": "节", "upper": "坎", "lower": "兑", "un": "水", "ln": "泽", "lines": [1, 1, 0, 0, 1, 0]}, {"n": 61, "name": "风泽中孚", "short": "中孚", "upper": "巽", "lower": "兑", "un": "风", "ln": "泽", "lines": [1, 1, 0, 0, 1, 1]}, {"n": 62, "name": "雷山小过", "short": "小过", "upper": "震", "lower": "艮", "un": "雷", "ln": "山", "lines": [0, 0, 1, 1, 0, 0]}, {"n": 63, "name": "水火既济", "short": "既济", "upper": "坎", "lower": "离", "un": "水", "ln": "火", "lines": [1, 0, 1, 0, 1, 0]}, {"n": 64, "name": "火水未济", "short": "未济", "upper": "离", "lower": "坎", "un": "火", "ln": "水", "lines": [0, 1, 0, 1, 0, 1]}];
+const byLines={}; H.forEach(h=>byLines[h.lines.join("")]=h);
+const grid=document.getElementById("grid"),panel=document.getElementById("panel");
+function linesHTML(ls){return '<div class="lines">'+ls.map(y=>'<div class="ln'+(y?"":" yin")+'"></div>').join("")+"</div>"}
+function render(list){grid.innerHTML=list.map(h=>
+ `<div class="card" data-n="${h.n}"><div class="no">${h.n}</div>${linesHTML(h.lines)}<div class="nm">${h.short}</div></div>`).join("");
+ grid.querySelectorAll(".card").forEach(c=>c.onclick=()=>show(H[+c.dataset.n-1]));}
+function rel(h){
+ const L=h.lines;
+ const hu=[L[1],L[2],L[3],L[2],L[3],L[4]];
+ const zong=[...L].reverse();
+ const cuo=L.map(y=>y?0:1);
+ return {hu:byLines[hu.join("")],zong:byLines[zong.join("")],cuo:byLines[cuo.join("")]};
+}
+function bian(h,i){const L=[...h.lines];L[i]=L[i]?0:1;return byLines[L.join("")]}
+function show(h){
+ document.querySelectorAll(".card").forEach(c=>c.classList.toggle("sel",+c.dataset.n===h.n));
+ const r=rel(h);
+ const relCard=(t,x)=>`<div onclick="show(H[${x.n-1}])"><b>${t}</b>${linesHTML(x.lines)}${x.n}. ${x.name}</div>`;
+ panel.innerHTML=`<div class="big">${linesHTML(h.lines)}</div>
+ <h2 style="text-align:center">${h.n}. ${h.name}</h2>
+ <p style="text-align:center;color:#aaa">上卦 ${h.upper}（${h.un}） · 下卦 ${h.lower}（${h.ln}）</p>
+ <p style="color:#888">点爻变卦 Click a line to change it:</p>
+ <div style="display:flex;flex-direction:column-reverse;gap:4px">`+
+ h.lines.map((y,i)=>`<button onclick="show(bian(H[${h.n-1}],${i}))">第${i+1}爻 ${y?"阳":"阴"} → ${bian(h,i).name}</button>`).join("")+
+ `</div><div class="rel">${relCard("互卦 Mutual",r.hu)}${relCard("综卦 Reversed",r.zong)}${relCard("错卦 Complement",r.cuo)}
+ <div><b>上下卦</b><br>${h.upper} / ${h.lower}<br>${h.un} / ${h.ln}</div></div>`;
+}
+function cast(){show(H[Math.floor(Math.random()*64)])}
+document.getElementById("q").oninput=e=>{const v=e.target.value.trim();
+ render(v?H.filter(h=>h.name.includes(v)||String(h.n)===v):H)};
+render(H);show(H[0]);
+</script></body></html>
